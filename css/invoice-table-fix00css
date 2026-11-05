@@ -1,0 +1,168 @@
+/* ملف CSS مخصص لإصلاح مشكلة الجدول */
+
+/* إخفاء أي CSS متضارب */
+.w3-table, .w3-table-all {
+  display: none !important;
+}
+
+/* إعادة تعيين جميع الأزرار القديمة */
+.w3-button.w3-circle {
+  display: none !important;
+}
+
+/* إعادة تعيين كامل للجدول */
+.invoice-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: rgba(0, 0, 0, 0.3) !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  font-size: 0.85rem !important;
+  table-layout: fixed !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* رأس الجدول */
+.invoice-table thead {
+  background: #2c3e50 !important;
+}
+
+.invoice-table th {
+  background: #2c3e50 !important;
+  color: white !important;
+  padding: 12px 8px !important;
+  text-align: center !important;
+  font-weight: 600 !important;
+  font-size: 0.8rem !important;
+  border: none !important;
+}
+
+/* خلايا الجدول */
+.invoice-table td {
+  padding: 10px 8px !important;
+  text-align: center !important;
+  color: white !important;
+  font-size: 0.8rem !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  word-wrap: break-word !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* الصفوف المتبادلة */
+.invoice-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.invoice-table tbody tr:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+/* تأثير الـ hover */
+.invoice-table tbody tr:hover {
+  background: rgba(52, 152, 219, 0.2) !important;
+}
+
+/* عرض الأعمدة */
+.invoice-table th:nth-child(1),
+.invoice-table td:nth-child(1) {
+  width: 25% !important;
+}
+
+.invoice-table th:nth-child(2),
+.invoice-table td:nth-child(2) {
+  width: 15% !important;
+}
+
+.invoice-table th:nth-child(3),
+.invoice-table td:nth-child(3) {
+  width: 10% !important;
+}
+
+.invoice-table th:nth-child(4),
+.invoice-table td:nth-child(4) {
+  width: 15% !important;
+}
+
+.invoice-table th:nth-child(5),
+.invoice-table td:nth-child(5) {
+  width: 15% !important;
+}
+
+.invoice-table th:nth-child(6),
+.invoice-table td:nth-child(6) {
+  width: 20% !important;
+}
+
+
+
+/* الأزرار في الجدول */
+.action-buttons {
+  display: flex !important;
+  gap: 4px !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+}
+
+.remove-btn,
+.comment-btn,
+.quantity-btn {
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 6px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  transition: all 0.3s !important;
+  font-size: 0.7rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.remove-btn {
+  background: #e74c3c !important;
+  color: white !important;
+}
+
+.comment-btn {
+  background: #f39c12 !important;
+  color: white !important;
+}
+
+.quantity-btn {
+  background: #3498db !important;
+  color: white !important;
+}
+
+.plus-btn {
+  background: #2ecc71 !important;
+}
+
+.minus-btn {
+  background: #e74c3c !important;
+}
+
+/* للشاشات الصغيرة */
+@media (max-width: 768px) {
+  .invoice-table th,
+  .invoice-table td {
+    padding: 6px 4px !important;
+    font-size: 0.7rem !important;
+  }
+  
+  .remove-btn,
+  .comment-btn,
+  .quantity-btn {
+    min-width: 25px !important;
+    height: 25px !important;
+    font-size: 0.6rem !important;
+  }
+  
+  .action-buttons {
+    gap: 2px !important;
+  }
+}

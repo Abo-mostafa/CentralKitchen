@@ -1,0 +1,13 @@
+CREATE TABLE `invoices` (
+  `id` int(30) AUTO_INCREMENT PRIMARY KEY,
+  `invoiceNumber` varchar(250) DEFAULT NULL,
+  `invoiceType` varchar(250) DEFAULT NULL,
+  `state`  INT(5) NOT NULL DEFAULT '1';
+  `customerName` varchar(250) DEFAULT NULL,
+  `branch` varchar(250) DEFAULT NULL,
+  `footerText` varchar(250) DEFAULT NULL,
+  `date` datetime DEFAULT NULL,
+  `totalPrice` double DEFAULT NULL,
+  `totalVat` double DEFAULT NULL,
+  `finalPrice` double DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام نقاط البيع (POS) - النسخة المطورة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style_sales.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-store"></i>
+            <div>
+                <h1><i class="fas fa-cash-register"></i> نظام نقاط البيع</h1>
+                <p>إدارة المبيعات بسهولة وكفاءة</p>
+            </div>
+        </div>
+        <div class="user-info">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="صورة الموظف">
+            <div>
+                <div>أحمد محمد</div>
+                <div>مدير النظام</div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Invoice Section -->
+        <section class="invoice-section">
+            <h2 class="section-title"><i class="fas fa-receipt"></i> الفاتورة</h2>
+            
+            <div class="invoice-header">
+                <div class="invoice-info">
+                    <div><i class="fas fa-hashtag"></i> رقم الفاتورة: <strong>INV-2023-001</strong></div>
+                    <div><i class="fas fa-calendar"></i> التاريخ: <strong id="current-date">15 يونيو 2023</strong></div>
+                    <div><i class="fas fa-user"></i> الموظف: <strong>أحمد محمد</strong></div>
+                </div>
+                <div class="customer-info">
+                    <div><i class="fas fa-user-tag"></i> العميل: <strong>مشتري عام</strong></div>
+                    <div><i class="fas fa-circle"></i> الحالة: <strong class="status-active">قيد المعالجة</strong></div>
+                </div>
+            </div>
+            
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>المنتج</th>
+                        <th>السعر</th>
+                        <th>الكمية</th>
+                        <th>المجموع</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="invoice-items">
+                    <!-- Items will be added dynamically -->
+                </tbody>
+            </table>
+            
+            <div class="invoice-summary">
+                <div class="summary-row">
+                    <span>المجموع الفرعي:</span>
+                    <span id="subtotal">0.00 ر.س</span>
+                </div>
+                <div class="summary-row">
+                    <span>الضريبة (15%):</span>
+                    <span id="tax">0.00 ر.س</span>
+                </div>
+                <div class="summary-row">
+                    <span>الخصم:</span>
+                    <span id="discount">0.00 ر.س</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>المجموع الكلي:</span>
+                    <span id="total">0.00 ر.س</span>
+                </div>
+            </div>
+            
+            <div class="invoice-actions">
+                <button class="action-btn checkout-btn" id="checkout">
+                    <i class="fas fa-check-circle"></i> إنهاء الشراء
+                </button>
+                <button class="action-btn clear-btn" id="clear">
+                    <i class="fas fa-trash-alt"></i> مسح الفاتورة
+                </button>
+            </div>
+        </section>
+        
+        <!-- Products Section -->
+        <section class="products-section">
+            <h2 class="section-title"><i class="fas fa-boxes"></i> المنتجات</h2>
+            
+            <div class="categories" id="categories-container">
+                <!-- Categories will be added dynamically -->
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" id="product-search" placeholder="ابحث عن منتج...">
+            </div>
+            
+            <div class="products-grid" id="products-container">
+                <!-- Product cards will be added dynamically -->
+            </div>
+        </section>
+    </div>
+    
+    <script>
+        // Sample product data with groups and images
+        const products = [
+          //convert to data 
+          <?php
+          include 'hmb/conn.php';
+          $sql = "SELECT * FROM items WHERE groupItem='بروست'";
+          $result = mysqli_query($conn, $sql);
+          while ($row = mysqli_fetch_assoc($result)) {
+            json_encode(
+              array(
+                'id' => $row['idi'],
+                'name' => $row['itemName'],
+                'price' => $row['finalPrice'],
+                'description' => "update this description",
+                'group' => $row['groupItem'],
+                'image' => $row['image'] ? $row['image'] : 'assets/images/default.jpg'
+              )
+            )
+            . ',';
+            echo json_encode($data);
+          }
+          ?>
+            // شاورما
+             { id: 6, name: "عربي صغير", price: 10.20, description: "شاورما عربية صغيرة", group: "شاورما", image: "assets/images/shawarma1.jpg" },
+        
+        ];
+        
+        // Current invoice items
+        let invoiceItems = [];
+        
+        // DOM elements
+        const productsContainer = document.getElementById('products-container');
+        const categoriesContainer = document.getElementById('categories-container');
+        const invoiceItemsContainer = document.getElementById('invoice-items');
+        const subtotalElement = document.getElementById('subtotal');
+        const taxElement = document.getElementById('tax');
+        const discountElement = document.getElementById('discount');
+        const totalElement = document.getElementById('total');
+        const checkoutBtn = document.getElementById('checkout');
+        const clearBtn = document.getElementById('clear');
+        const productSearch = document.getElementById('product-search');
+        const currentDateElement = document.getElementById('current-date');
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            currentDateElement.textContent = today.toLocaleDateString('ar-SA', options);
+            
+            // Render categories
+            renderCategories();
+            
+            // Set up event listeners
+            checkoutBtn.addEventListener('click', checkout);
+            clearBtn.addEventListener('click', clearInvoice);
+            productSearch.addEventListener('input', filterProducts);
+        });
+        
+        // Extract unique categories
+        function getCategories() {
+            const categories = [...new Set(products.map(product => product.group))];
+            return ['الكل', ...categories];
+        }
+        
+        // Render categories
+        function renderCategories() {
+            const categories = getCategories();
+            categoriesContainer.innerHTML = '';
+            
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = 'category-btn';
+                if (category === 'الكل') button.classList.add('active');
+                button.textContent = category;
+                button.dataset.category = category;
+                
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    document.querySelectorAll('.category-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Filter products by category
+                    if (category === 'الكل') {
+                        renderProducts(products);
+                    } else {
+                        const filteredProducts = products.filter(product => product.group === category);
+                        renderProducts(filteredProducts);
+                    }
+                });
+                
+                categoriesContainer.appendChild(button);
+            });
+            
+            // Render all products initially
+            renderProducts(products);
+        }
+        
+        // Render products
+        function renderProducts(productsArray) {
+            productsContainer.innerHTML = '';
+            
+            if (productsArray.length === 0) {
+                productsContainer.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--gray);">
+                        <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                        لا توجد منتجات في هذه الفئة
+                    </div>
+                `;
+                return;
+            }
+            
+            productsArray.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                
+                // Use image if available, otherwise use icon
+                const imageContent = product.image ? 
+                    `<img src="${product.image}" alt="${product.name}">` : 
+                    `<i class="fas fa-utensils" style="font-size: 3rem;"></i>`;
+                
+                productCard.innerHTML = `
+                    <div class="product-image">
+                        ${imageContent}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <div class="product-price">${product.price.toFixed(2)} ر.س</div>
+                        <p class="product-description">${product.description}</p>
+                        <button class="add-to-invoice" data-id="${product.id}">
+                            <i class="fas fa-plus"></i> إضافة للفاتورة
+                        </button>
+                    </div>
+                `;
+                productsContainer.appendChild(productCard);
+                
+                // Add event listener to the button
+                productCard.querySelector('.add-to-invoice').addEventListener('click', () => {
+                    addToInvoice(product);
+                });
+            });
+        }
+        
+        // Add product to invoice
+        function addToInvoice(product) {
+            const existingItem = invoiceItems.find(item => item.id === product.id);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                invoiceItems.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+            
+            renderInvoiceItems();
+            updateInvoiceSummary();
+        }
+        
+        // Render invoice items
+        function renderInvoiceItems() {
+            invoiceItemsContainer.innerHTML = '';
+            
+            if (invoiceItems.length === 0) {
+                invoiceItemsContainer.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 30px; color: var(--gray);">
+                            <i class="fas fa-shopping-cart" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                            لا توجد منتجات في الفاتورة
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            invoiceItems.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.price.toFixed(2)} ر.س</td>
+                    <td>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn decrease" data-id="${item.id}">-</button>
+                            <input type="number" class="quantity-input" value="${item.quantity}" min="1" data-id="${item.id}">
+                            <button class="quantity-btn increase" data-id="${item.id}">+</button>
+                        </div>
+                    </td>
+                    <td>${(item.price * item.quantity).toFixed(2)} ر.س</td>
+                    <td><button class="remove-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button></td>
+                `;
+                invoiceItemsContainer.appendChild(row);
+            });
+            
+            // Add event listeners for quantity controls
+            document.querySelectorAll('.decrease').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    updateItemQuantity(id, -1);
+                });
+            });
+            
+            document.querySelectorAll('.increase').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    updateItemQuantity(id, 1);
+                });
+            });
+            
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('change', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const newQuantity = parseInt(this.value) || 1;
+                    setItemQuantity(id, newQuantity);
+                });
+            });
+            
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    removeItem(id);
+                });
+            });
+        }
+        
+        // Update item quantity
+        function updateItemQuantity(id, change) {
+            const item = invoiceItems.find(item => item.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity < 1) item.quantity = 1;
+                renderInvoiceItems();
+                updateInvoiceSummary();
+            }
+        }
+        
+        // Set item quantity
+        function setItemQuantity(id, quantity) {
+            const item = invoiceItems.find(item => item.id === id);
+            if (item) {
+                item.quantity = quantity;
+                if (item.quantity < 1) item.quantity = 1;
+                renderInvoiceItems();
+                updateInvoiceSummary();
+            }
+        }
+        
+        // Remove item
+        function removeItem(id) {
+            invoiceItems = invoiceItems.filter(item => item.id !== id);
+            renderInvoiceItems();
+            updateInvoiceSummary();
+        }
+        
+        // Update invoice summary
+        function updateInvoiceSummary() {
+            const subtotal = invoiceItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.15;
+            const discount = 0; // Can be implemented later
+            const total = subtotal + tax - discount;
+            
+            subtotalElement.textContent = subtotal.toFixed(2) + ' ر.س';
+            taxElement.textContent = tax.toFixed(2) + ' ر.س';
+            discountElement.textContent = discount.toFixed(2) + ' ر.س';
+            totalElement.textContent = total.toFixed(2) + ' ر.س';
+        }
+        
+        // Checkout
+        function checkout() {
+            if (invoiceItems.length === 0) {
+                alert('الفاتورة فارغة! أضف بعض المنتجات قبل إنهاء الشراء.');
+                return;
+            }
+            
+            const total = parseFloat(totalElement.textContent);
+            alert(`تم إنهاء عملية الشراء بنجاح!\nالمجموع الكلي: ${total.toFixed(2)} ر.س`);
+            clearInvoice();
+        }
+        
+        // Clear invoice
+        function clearInvoice() {
+            if (invoiceItems.length === 0) return;
+            
+            if (confirm('هل أنت متأكد أنك تريد مسح الفاتورة الحالية؟')) {
+                invoiceItems = [];
+                renderInvoiceItems();
+                updateInvoiceSummary();
+            }
+        }
+        
+        // Filter products
+        function filterProducts() {
+            const searchTerm = productSearch.value.toLowerCase();
+            const activeCategory = document.querySelector('.category-btn.active').dataset.category;
+            
+            let filteredProducts;
+            if (activeCategory === 'الكل') {
+                filteredProducts = products;
+            } else {
+                filteredProducts = products.filter(product => product.group === activeCategory);
+            }
+            
+            filteredProducts = filteredProducts.filter(product => 
+                product.name.toLowerCase().includes(searchTerm) ||
+                product.description.toLowerCase().includes(searchTerm)
+            );
+            
+            renderProducts(filteredProducts);
+        }
+        
+        // Initial render
+        renderInvoiceItems();
+        updateInvoiceSummary();
+    </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+/* Shared visual system for the Point application. Loaded after legacy frameworks. */
+:root {
+  --ui-paper: #ebe2cc;
+  --ui-surface: #fffdf8;
+  --ui-surface-muted: #ded6c1;
+  --ui-border: #cfc6b1;
+  --ui-ink: #343329;
+  --ui-muted: #716d61;
+  --ui-primary: #777565;
+  --ui-primary-dark: #514f44;
+  --ui-shadow: 0 8px 24px rgba(61, 57, 45, .09);
+  color-scheme: light;
+}
+
+html { min-height: 100%; background: var(--ui-paper); }
+body {
+  min-height: 100vh;
+  background: var(--ui-paper) !important;
+  color: var(--ui-ink) !important;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  line-height: 1.55;
+}
+
+button, input, select, textarea { font: inherit; }
+button, .btn, input[type="button"], input[type="submit"] {
+  border-radius: 9px;
+  transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(119,117,101,.35);
+  outline-offset: 2px;
+}
+a { color: var(--ui-primary-dark); }
+a:hover { color: #29281f; }
+
+#main { min-height: 100vh; transition: margin .25s ease; }
+.logo {
+  width: auto;
+  min-height: 66px;
+  margin: 0 0 20px;
+  padding: 9px 18px;
+  display: flex !important;
+  align-items: center;
+  gap: 14px;
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  box-shadow: 0 2px 10px rgba(61,57,45,.06);
+}
+.logo img { width: 42px !important; max-width: 42px; height: 42px; object-fit: cover; }
+#openNav { color: var(--ui-ink); border-radius: 9px; }
+
+#mySidebar {
+  z-index: 1001;
+  width: min(320px, 86vw);
+  padding: 14px;
+  overflow-y: auto;
+  background: var(--ui-surface) !important;
+  color: var(--ui-ink);
+  box-shadow: var(--ui-shadow);
+}
+#mySidebar header { display: block; padding: 12px; background: var(--ui-surface-muted); border-radius: 12px; }
+.user-info { align-items: center; gap: 12px; }
+.user-info img { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; }
+#mySidebar a, #mySidebar .w3-bar-item, #mySidebar .action-btn {
+  display: block;
+  margin: 6px 0;
+  padding: 11px 13px;
+  border-radius: 9px;
+  color: var(--ui-ink);
+  text-decoration: none;
+}
+#mySidebar a:hover { background: var(--ui-surface-muted); }
+
+/* Consistent surfaces while leaving dense point-of-sale layouts flexible. */
+.card, .panel, .w3-card, .w3-card-2, .modal-content, .collection,
+table, .responsive-table, .invoice-box {
+  border-color: var(--ui-border) !important;
+  border-radius: 11px;
+}
+.card, .panel, .w3-card, .w3-card-2, .modal-content, .invoice-box {
+  box-shadow: var(--ui-shadow);
+}
+table { background: var(--ui-surface); }
+th { background: var(--ui-surface-muted); color: var(--ui-ink); }
+td, th { border-color: var(--ui-border) !important; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  max-width: 100%;
+  border-color: var(--ui-border);
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  body { padding: 10px !important; }
+  #main { margin-left: 0 !important; }
+  .logo { min-height: 56px; margin: -10px -10px 14px; padding: 7px 12px; }
+  #mySidebar { width: min(88vw, 340px) !important; }
+  .container { height: auto !important; min-height: 0; flex-wrap: wrap; gap: 12px; padding: 0 !important; }
+  header { gap: 10px; }
+  table { display: block; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+  .row, [class*="w3-col"] { max-width: 100%; }
+  input, select, textarea { font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+  .logo img { width: 36px !important; height: 36px; }
+  button, .btn, input[type="button"], input[type="submit"] { min-height: 40px; }
+}
+
+/* Legacy framework theme classes used across older screens. */
+.w3-theme, .w3-theme-d1, .w3-theme-d2, .w3-theme-d3, .w3-theme-d4,
+.w3-theme-l1, .w3-theme-l2, .w3-theme-l3, .w3-theme-l4, .w3-theme-l5 {
+  background-color: var(--ui-primary) !important;
+  color: #fffdf8 !important;
+}
+.w3-border, .w3-border-bottom, .w3-border-top { border-color: var(--ui-border) !important; }
+.w3-input, .w3-select, .w3-check, .w3-radio { border-color: var(--ui-border) !important; }
+
+/* Standalone authentication pages do not include the shared application head. */
+body:has(form[action*="signIn.php"]), body:has(form[action*="addUser.php"]) {
+  background: var(--ui-paper, #ebe2cc) !important;
+}
+body:has(form[action*="signIn.php"]) form,
+body:has(form[action*="addUser.php"]) form {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--ui-surface, #fffdf8);
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  box-shadow: var(--ui-shadow);
+}

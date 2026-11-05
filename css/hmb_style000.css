@@ -1,0 +1,64 @@
+.h_card {
+	line-height:20%;
+	background-color: white;
+}
+.num_card{
+	background-color: white;
+	color: black;
+	border-style: inset;
+	width:80%;
+}
+.txt_card{
+	border-bottom: solid;
+	font-family: sans-serif;
+	background-color: white;
+	color: black;
+}
+.card-tabs{
+	background-color: white;
+}
+.ul_card{
+	width: 100%;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  
+
+}
+
+.li_card {
+  float: left;
+	/*background-color: #03a9f4;*/
+	font-family: sans-serif;
+	background-color: silver;
+	color: red;
+	border-style: groove;
+	 
+
+}
+
+.li_card a{
+  
+  padding: 8px;
+  
+}
+.card-content{
+	background-color: gray;
+	color: black;
+}
+
+.card{
+	/*background-color: #e3f2fd;*/
+
+	background-color: gray;
+	color: black;
+	width: 100%;
+	border-style: inset;
+	
+
+}
+.bodyCard{
+	display: none;
+	background-color: gray;
+}
